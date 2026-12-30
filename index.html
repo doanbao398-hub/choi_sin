@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sin Chiến Thần Sân Vườn 🐾 — Game 3D Dễ Thương</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-BDwpibr5.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DMcYXoIi.css">
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- START SPLASH SCREEN -->
+  <div id="splash-screen" class="overlay-backdrop">
+    <div class="splash-card">
+      <div class="splash-hero-art">
+        <img id="splash-sin-art" src="./photos/hoa_mai_tet.jpg" alt="Bé Sin mặc áo Bánh Chưng Tết" />
+      </div>
+      <span class="badge-pill">⚔️ PHIÊU LƯU & BẢO VỆ NHÀ CÙNG BÉ SIN 🐾</span>
+      <h1>Sin Ở Nhà 3D</h1>
+      <p class="splash-sub">
+        Điều khiển <strong>Sin</strong> chạy từ phòng ngủ ra sân vườn cây Mai Vàng, tung chiêu <strong>Sủa Sóng Âm & Húc Lạp Xưởng</strong> đánh bại bầy Máy Hút Bụi, hạ Trùm Boss, thay Áo Bánh Chưng (+Sức mạnh) và sưu tầm 9 ảnh thật của Sin!
+      </p>
+      <button id="btn-start-game" class="btn-primary big-btn">🐾 Vào Game Ngay!</button>
+    </div>
+  </div>
+
+  <!-- ULTRA-CLEAN MINIMAL HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Left: Compact Status Pill + Mini-Map -->
+    <div class="hud-top-left">
+      <div class="status-pill" id="btn-profile-pet" title="Chạm vào để vuốt ve bé Sin">
+        <div class="avatar-wrap">
+          <img id="hud-avatar" src="./photos/ok_nhe.jpg" alt="Sin" />
+          <span class="lv-badge">Lv.<b id="hud-level">1</b></span>
+        </div>
+        <div class="bars-col">
+          <div class="top-meta">
+            <span class="sin-title">Đợt <b id="hud-wave">1</b></span>
+            <span class="coin-chip">🦴 <b id="hud-coins">50</b></span>
+          </div>
+          <div class="mini-bar hp"><div id="hud-hp-fill" style="width:100%"></div></div>
+          <div class="mini-bar sp"><div id="hud-energy-fill" style="width:100%"></div></div>
+        </div>
+      </div>
+
+      <div class="minimap-box" title="Bản đồ 3 khu: Nhà → Sân Vườn → Công Viên">
+        <canvas id="minimap-canvas" width="92" height="118"></canvas>
+      </div>
+    </div>
+
+    <!-- Top Center: Single Current Objective OR Boss HP Bar -->
+    <div class="hud-top-center">
+      <div id="boss-bar" class="boss-bar hidden">
+        <div class="boss-name">👑 TRÙM MÁY HÚT BỤI TỐI THƯỢNG</div>
+        <div class="boss-track"><div id="boss-hp-fill" style="width:100%"></div></div>
+      </div>
+
+      <button id="next-mission-pill" class="objective-pill">
+        <span id="obj-icon">⚔️</span>
+        <span id="obj-text">Vệ Sĩ Sân Vườn (0/5)</span>
+      </button>
+
+      <div id="minigame-banner" class="minigame-banner hidden">
+        🦴 Mưa Xương: <b id="mg-time">45</b>s • 🏆 <b id="mg-score">0</b>
+        <span id="mg-combo-pill" class="combo-badge hidden">x<b id="mg-combo">2</b></span>
+      </div>
+    </div>
+
+    <!-- Top Right: Only 3 Clean Buttons! -->
+    <div class="hud-top-right">
+      <button id="btn-boss" class="icon-pill boss" title="Triệu hồi Boss ngoài sân vườn">👑 Boss</button>
+      <button id="btn-menu" class="icon-pill main" title="Mở Túi Đồ, Tủ Áo, Nâng Cấp & Album">🎒 Menu</button>
+      <button id="btn-photo" class="icon-pill" title="Chụp ảnh lưu về máy">📷</button>
+    </div>
+
+    <!-- Bottom-Left: Smooth Mobile Touch Joystick -->
+    <div id="mobile-joy-zone" class="mobile-joy-zone">
+      <div id="joy-base" class="joy-base">
+        <div id="joy-knob" class="joy-knob"></div>
+      </div>
+    </div>
+
+    <!-- Bottom-Right: Ergonomic Circular Action Cluster (Mobile & PC!) -->
+    <div class="action-cluster">
+      <button class="circle-btn sec c-ult" id="act-ult" title="Tuyệt chiêu Bão Hoa Mai (R)">
+        <span class="c-ico">🌸</span>
+        <span class="c-lbl" id="ult-lbl">35%</span>
+      </button>
+      <button class="circle-btn sec c-interact" id="act-interact" title="Ngoạm / Ném chai / Làm trò (E)">
+        <span class="c-ico" id="act-interact-ico">🧴</span>
+        <span class="c-lbl">E</span>
+      </button>
+      <button class="circle-btn sec c-jump" id="act-jump" title="Nhảy (Space)">
+        <span class="c-ico">🦘</span>
+        <span class="c-lbl">Space</span>
+      </button>
+      <button class="circle-btn sec c-dash" id="act-dash" title="Húc Lạp Xưởng (Shift)">
+        <span class="c-ico">⚡</span>
+        <span class="c-lbl">Shift</span>
+      </button>
+      <button class="circle-btn primary c-attack" id="act-attack" title="Sủa Sóng Âm Tấn Công (F)">
+        <span class="c-ico">🗣️</span>
+        <span class="c-lbl">SỦA (F)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- UNIFIED CLEAN TABBED MENU MODAL -->
+  <div id="modal-hub" class="overlay-backdrop hidden">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <h2>🐾 Túi Đồ Bé Sin</h2>
+        <div class="modal-coins">🦴 <b id="hub-coins">45</b></div>
+        <button class="btn-close" id="btn-close-hub">✕</button>
+      </div>
+
+      <!-- Clean Tab Bar -->
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="upgrades">⚔️ Sức Mạnh</button>
+        <button class="tab-btn" data-tab="wardrobe">🧥 Tủ Đồ</button>
+        <button class="tab-btn" data-tab="missions">📋 Nhiệm Vụ</button>
+        <button class="tab-btn" data-tab="album">📸 Album (<span id="album-count">1/9</span>)</button>
+      </div>
+
+      <!-- TAB 1: UPGRADES & QUICK ACTIVITIES -->
+      <div id="tab-upgrades" class="tab-panel">
+        <div class="quick-actions-bar">
+          <button id="btn-hub-minigame" class="mini-pill gold">🦴 Chơi Mưa Xương (45s)</button>
+          <button id="btn-hub-mood" class="mini-pill mint">☀️ Nắng Sáng</button>
+          <button id="btn-hub-mute" class="mini-pill">🔊 Âm Thanh: Bật</button>
+        </div>
+        <div id="upgrade-grid" class="shop-grid"></div>
+      </div>
+
+      <!-- TAB 2: WARDROBE WITH LIVE 3D TURNTABLE -->
+      <div id="tab-wardrobe" class="tab-panel hidden">
+        <div class="wardrobe-layout">
+          <div class="wardrobe-preview">
+            <canvas id="wardrobe-preview-canvas" width="210" height="190"></canvas>
+            <div class="preview-caption">Bé Sin 3D xoay trực tiếp!</div>
+          </div>
+          <div class="wardrobe-lists">
+            <h3>👕 Áo Thời Trang (+Chỉ số)</h3>
+            <div id="outfit-grid" class="shop-grid"></div>
+            <h3>👑 Phụ Kiện (+Chỉ số)</h3>
+            <div id="hat-grid" class="shop-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MISSIONS -->
+      <div id="tab-missions" class="tab-panel hidden">
+        <div id="mission-list" class="mission-grid"></div>
+      </div>
+
+      <!-- TAB 4: REAL SIN POLAROID ALBUM -->
+      <div id="tab-album" class="tab-panel hidden">
+        <div id="polaroid-grid" class="polaroid-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSION UNLOCK CELEBRATION POPUP -->
+  <div id="modal-unlock" class="overlay-backdrop hidden">
+    <div class="modal-card unlock-card">
+      <div class="unlock-confetti">🎉✨🐾✨🎉</div>
+      <h2>Hoàn Thành Nhiệm Vụ!</h2>
+      <p id="unlock-mission-title" class="unlock-subtitle"></p>
+      <div class="unlock-reward-pill">+<span id="unlock-reward">50</span> Xu Xương 🦴</div>
+      <div class="unlocked-polaroid">
+        <img id="unlock-photo" alt="Ảnh kỷ niệm mới" />
+        <div class="pol-title" id="unlock-pol-title"></div>
+        <div class="pol-cap" id="unlock-pol-cap"></div>
+      </div>
+      <button id="btn-close-unlock" class="btn-primary">Tuyệt Quá! Chơi Tiếp 🐾</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "idle": {
+    "url": "./sprites/sin_idle.png",
+    "frames": 10,
+    "fps": 7
+  },
+  "run": {
+    "url": "./sprites/sin_run.png",
+    "frames": 8,
+    "fps": 11
+  },
+  "belly": {
+    "url": "./sprites/sin_belly.png",
+    "frames": 10,
+    "fps": 7
+  }
+}
